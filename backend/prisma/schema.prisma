@@ -1,0 +1,182 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Core User Model
+model User {
+  id            String         @id @default(uuid())
+  email         String         @unique
+  password      String
+  name          String
+  phone         String?
+  role          Role           @default(STUDENT)
+  profile       Profile?
+  assessments   Assessment[]
+  pdfs          GeneratedPDF[]
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+}
+
+enum Role {
+  STUDENT
+  ADMIN
+}
+
+// Student Profile
+model Profile {
+  id           String         @id @default(uuid())
+  userId       String         @unique
+  user         User           @relation(fields: [userId], references: [id])
+  currentStage EducationStage
+  marks        Json? // Flexible marks storage
+  rank         Int?
+  interests    String[]
+  financialBg  FinancialBg?
+  locationPref String[]
+  careerGoal   CareerGoal?
+  timeline     String?
+}
+
+enum EducationStage {
+  CLASS_10
+  CLASS_11
+  CLASS_12
+  UNDERGRADUATE
+  GRADUATE
+  WORKING_PROFESSIONAL
+}
+
+enum FinancialBg {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum CareerGoal {
+  ENGINEERING
+  MEDICAL
+  CIVIL_SERVICES
+  DEFENCE
+  TEACHING
+  RESEARCH
+  ENTREPRENEURSHIP
+  CORPORATE_JOB
+  FREELANCING
+  OTHER
+}
+
+// Assessment Records
+model Assessment {
+  id              String         @id @default(uuid())
+  userId          String
+  user            User           @relation(fields: [userId], references: [id])
+  type            AssessmentType
+  responses       Json
+  aiAnalysis      Json?
+  recommendations Json?
+  createdAt       DateTime       @default(now())
+}
+
+enum AssessmentType {
+  CAREER_INTEREST
+  PERSONALITY
+  APTITUDE
+  SUBJECT_STREAM
+}
+
+// PDF Generation History
+model GeneratedPDF {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  type      String
+  url       String
+  createdAt DateTime @default(now())
+}
+
+// Career Data
+model Stream {
+  id          String   @id @default(uuid())
+  name        String   @unique
+  description String
+  pros        String[]
+  cons        String[]
+  outcomes    String[]
+  eligibility String?
+}
+
+model College {
+  id         String      @id @default(uuid())
+  name       String
+  location   String
+  state      String
+  type       CollegeType
+  ranking    Int?
+  streams    String[]
+  fees       Json?
+  placements Json?
+}
+
+enum CollegeType {
+  GOVERNMENT
+  PRIVATE
+  DEEMED
+  AIDED
+}
+
+model Exam {
+  id          String       @id @default(uuid())
+  name        String       @unique
+  fullName    String
+  category    ExamCategory
+  eligibility String
+  dates       Json
+  syllabus    Json?
+  resources   Json?
+}
+
+enum ExamCategory {
+  ENGINEERING
+  MEDICAL
+  CIVIL_SERVICES
+  DEFENCE
+  LAW
+  MANAGEMENT
+  BANKING
+  SSC
+  TEACHING
+  OTHER
+}
+
+model GovernmentJob {
+  id          String   @id @default(uuid())
+  name        String
+  department  String
+  eligibility Json
+  ageLimit    Json
+  exams       String[]
+  salary      String?
+}
+
+model Internship {
+  id       String         @id @default(uuid())
+  title    String
+  company  String
+  location String
+  type     InternshipType
+  duration String
+  stipend  String?
+  skills   String[]
+  applyUrl String?
+}
+
+enum InternshipType {
+  REMOTE
+  ON_SITE
+  HYBRID
+}
